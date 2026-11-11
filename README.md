@@ -2,7 +2,7 @@
 
 Configure automatic context compaction inside pi, with per-model, repository and session settings, a compact footer indicator, and a best-effort target for the **total context after compaction**.
 
-Requires **pi 1.3.x or 1.4.x** and **Node.js 22.19 or later**. Tested against pi 1.3.0 and 1.4.0. The interface and documentation are in English.
+Requires **pi 1.3 or later** (no runtime version gate) and **Node.js 22.19 or later**. Tested against pi 1.3.0, 1.4.0, and 1.5.2. The interface and documentation are in English.
 
 ## Install
 
@@ -145,6 +145,6 @@ npm test
 
 Tests exercise configuration inheritance, concurrent persistence, Git worktrees, native-compaction ownership, real SDK requests and tool continuations, failure handling (including with native retry enabled), manual compaction, reload, session copying, diagnostics logging, and corrupt-config recovery. Actual CLI tests cover RPC, local/Git-source installation, persistent deactivation, and uninstall restoration. They use temporary directories and fake/local providers, without sending paid model requests or touching your normal pi configuration.
 
-GitHub Actions has verified type checking and the automated suite on macOS, Linux, and Windows with Node.js 22.19.0 and pi 1.3.0. Interactive TUI behavior has been checked on macOS; interactive Linux and Windows TUI sessions have not been manually exercised. The compatibility bridge supports pi 1.3.x and 1.4.x because its lifecycle integration uses exported SDK class methods beyond the ordinary ExtensionAPI. See [implementation notes](docs/implementation.md) and the [requirements](docs/requirements.md).
+GitHub Actions has verified type checking and the automated suite on macOS, Linux, and Windows with Node.js 22.19.0 and pi 1.3.0. Interactive TUI behavior has been checked on macOS; interactive Linux and Windows TUI sessions have not been manually exercised. The compatibility bridge supports pi 1.3 and later because its lifecycle integration uses exported SDK class methods beyond the ordinary ExtensionAPI. Newer pi releases are expected to work as long as those SDK methods keep their signatures; see [implementation notes](docs/implementation.md) and the [requirements](docs/requirements.md).
 
 MIT licensed. See [LICENSE](LICENSE).
