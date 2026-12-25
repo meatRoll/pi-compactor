@@ -34,6 +34,18 @@ test("summarization caps output above the summary budget without reserving the m
   } finally { await f.close(); }
 });
 
+test("summaries carry a fresh provider routing session for OpenCode-style providers", async () => {
+  const f = await fixture();
+  try {
+    f.seed(); await f.session.prompt("Continue the work.");
+    const summary = f.calls.find(call => call.kind === "summary");
+    const chat = f.calls.find(call => call.kind === "chat");
+    assert.ok(summary?.sessionId);
+    assert.notEqual(summary.sessionId, f.session.sessionId);
+    assert.notEqual(summary.sessionId, chat?.sessionId);
+  } finally { await f.close(); }
+});
+
 const DISABLE_THINKING = { off: "none", minimal: null, low: "low", medium: null, high: "high", xhigh: null, max: "max" };
 
 for (const level of ["max", "off"] as const) {
@@ -140,6 +152,9 @@ test("a transient summarization failure is retried and the compaction completes"
     f.seed(); await f.session.prompt("Continue.");
     assert.equal(summaries, 2);
     assert.deepEqual(f.calls.map(call => call.kind), ["summary", "summary", "chat"]);
+    const summariesCalled = f.calls.filter(call => call.kind === "summary");
+    assert.ok(summariesCalled[0]?.sessionId);
+    assert.equal(summariesCalled[0]?.sessionId, summariesCalled[1]?.sessionId);
     assert.ok(f.manager.getEntries().some(entry => entry.type === "compaction" && entry.fromHook));
     const [record] = await attempts(f.root);
     assert.equal(record.ok, true);

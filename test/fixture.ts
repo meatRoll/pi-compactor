@@ -16,7 +16,7 @@ export async function fixture(options: { summary?: () => AssistantMessage; chat?
   await store.update(c => { c.global.all = { trigger: { unit: "tokens", value: 30_000 }, target: { unit: "tokens", value: 5_000 } }; c.automatic = options.automatic ?? true; });
   if (options.corrupt) { const { writeFile } = await import("node:fs/promises"); await writeFile(store.path, "broken"); }
   const runtime = await ModelRuntime.create({ authPath: join(root, "auth.json"), modelsPath: null, modelsStorePath: join(root, "models.json"), refreshOnCreate: false });
-  const calls: { kind: "summary" | "chat"; context: Context; maxTokens?: number; reasoning?: string }[] = [];
+  const calls: { kind: "summary" | "chat"; context: Context; maxTokens?: number; reasoning?: string; sessionId?: string }[] = [];
   let chats = 0;
   runtime.registerProvider("compactor-test", {
     api: "openai-completions", baseUrl: "https://example.invalid", apiKey: "test-key",
@@ -26,7 +26,7 @@ export async function fixture(options: { summary?: () => AssistantMessage; chat?
     ],
     streamSimple: (_model, context, streamOptions) => {
       const summary = getCurrentSystemPrompt(context.messages).includes("Create a concise context checkpoint");
-      calls.push({ kind: summary ? "summary" : "chat", context: structuredClone(context), maxTokens: streamOptions?.maxTokens, reasoning: streamOptions?.reasoning });
+      calls.push({ kind: summary ? "summary" : "chat", context: structuredClone(context), maxTokens: streamOptions?.maxTokens, reasoning: streamOptions?.reasoning, sessionId: streamOptions?.sessionId });
       const message = summary ? options.summary?.() ?? response("Checkpoint: continue the current task.") : options.chat?.(chats++) ?? response();
       const stream = createAssistantMessageEventStream();
       if (message.stopReason === "error" || message.stopReason === "aborted") stream.push({ type: "error", reason: message.stopReason, error: message });

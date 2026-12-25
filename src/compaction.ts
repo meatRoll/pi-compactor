@@ -1,5 +1,5 @@
 import type { AgentMessage, ThinkingLevel } from "@earendil-works/pi-agent-core";
-import { getCurrentSystemMessage, isContextOverflow, isRecoverableLength, retryAssistantCall, type AssistantMessage, type SimpleStreamOptions, type Usage } from "@earendil-works/pi-ai";
+import { getCurrentSystemMessage, isContextOverflow, isRecoverableLength, retryAssistantCall, uuidv7, type AssistantMessage, type SimpleStreamOptions, type Usage } from "@earendil-works/pi-ai";
 import { calculateContextTokens, convertToLlm, estimateTokens, serializeConversation, type AgentSession, type ExtensionContext, type SessionEntry, type SessionProjection } from "@earendil-works/pi-coding-agent";
 import { formatTokens, type Effective } from "./config.ts";
 
@@ -128,12 +128,17 @@ export async function compactToTarget(host: AgentSession, ctx: ExtensionContext,
   if (!model) throw new Error("Select a model before compacting.");
   const projection = host.sessionManager.buildSessionProjection();
   const plan = planCompaction(projection, effective.target.tokens, model.maxTokens);
+  // One-off summaries get their own routing session without prompt caching, as in
+  // pi's native summarizer. Providers such as OpenCode require a session ID to
+  // route requests and expose it through a provider-specific header.
+  const sessionId = uuidv7();
   let attempts = 0;
   const summarize = () => {
     attempts++;
     const options: SimpleStreamOptions = {
       signal,
       cacheRetention: "none",
+      sessionId,
       // Keep the cap well above the requested checkpoint: thinking models spend output
       // tokens on reasoning while summarizing. A small fixed cap can be consumed
       // entirely by that reasoning and return a truncated/empty summary, while the
